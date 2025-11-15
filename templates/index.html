@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Video Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            color: #888;
+        }
+        
+        .card {
+            background: #1a1a1a;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            border: 1px solid #2a2a2a;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #ccc;
+            font-size: 0.9em;
+        }
+        
+        .form-group input[type="text"],
+        .form-group input[type="password"],
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            font-size: 1em;
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+            font-family: inherit;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .file-upload input[type="file"] {
+            display: none;
+        }
+        
+        .file-upload-label {
+            display: block;
+            padding: 12px 15px;
+            background: #0a0a0a;
+            border: 1px dashed #444;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #888;
+        }
+        
+        .file-upload-label:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+        
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #2a2a2a;
+            color: #fff;
+        }
+        
+        .btn-secondary:hover {
+            background: #333;
+        }
+        
+        .progress-container {
+            display: none;
+            padding: 20px;
+            background: #1a1a1a;
+            border-radius: 12px;
+            border: 1px solid #2a2a2a;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #2a2a2a;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-message {
+            margin-top: 15px;
+            text-align: center;
+            color: #888;
+            font-size: 0.9em;
+        }
+        
+        .preview-container {
+            padding: 20px;
+            background: #1a1a1a;
+            border-radius: 12px;
+            border: 1px solid #2a2a2a;
+            margin-top: 20px;
+        }
+        
+        .preview-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #4CAF50;
+        }
+        
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .preview-item {
+            background: #0a0a0a;
+            border: 2px solid #333;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        .preview-item img {
+            width: 100%;
+            height: auto;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+        
+        .preview-item button {
+            width: 100%;
+            padding: 8px;
+            background: #667eea;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .preview-item button:hover {
+            background: #764ba2;
+        }
+        
+        .preview-item button:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+        
+        .script-editor {
+            display: none;
+        }
+        
+        .script-lines {
+            margin: 20px 0;
+        }
+        
+        .script-line {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .script-line input {
+            flex: 1;
+            padding: 10px;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            color: #fff;
+        }
+        
+        .script-line button {
+            padding: 10px 15px;
+            background: #2a2a2a;
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            cursor: pointer;
+        }
+        
+        .script-line button:hover {
+            background: #333;
+        }
+        
+        .video-editor {
+            display: none;
+        }
+        
+        .editor-preview {
+            position: relative;
+            width: 400px;
+            height: 700px;
+            margin: 20px auto;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .editor-controls {
+            margin-top: 20px;
+        }
+        
+        .control-group {
+            margin-bottom: 15px;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #888;
+            font-size: 0.9em;
+        }
+        
+        .result-container {
+            display: none;
+            padding: 25px;
+            background: #1a1a1a;
+            border-radius: 12px;
+            border: 1px solid #2a2a2a;
+        }
+        
+        .result-title {
+            font-size: 1.3em;
+            color: #fff;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .download-links {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .download-btn {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .download-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        .error-message {
+            background: #2a1a1a;
+            border: 1px solid #aa3333;
+            color: #ff6666;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>TikTok Video Generator</h1>
+            <p>Создавайте вирусные вертикальные видео за минуты</p>
+            
+            <div style="margin-top: 20px; display: flex; gap: 15px; justify-content: center;">
+                <button onclick="switchMode('text')" id="btnText" class="btn btn-secondary" style="width: auto; padding: 10px 20px;">Текстовый режим</button>
+                <button onclick="switchMode('music')" id="btnMusic" class="btn btn-secondary" style="width: auto; padding: 10px 20px;">Визуализация песни</button>
+                <button onclick="switchMode('edit')" id="btnEdit" class="btn btn-secondary" style="width: auto; padding: 10px 20px;">Режим монтажа</button>
+            </div>
+        </div>
+        
+        <!-- Text Mode Form -->
+        <div class="card" id="textModeForm">
+            <form id="videoForm">
+                <div class="form-group">
+                    <label for="topic">Тема видео</label>
+                    <textarea id="topic" name="topic" placeholder="Например: 5 лайфхаков для продуктивности" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="llm_model">Модель Groq (с улучшенными промптами)</label>
+                    <select id="llm_model" name="llm_model">
+                        <option value="llama-3.3-70b-versatile">llama-3.3-70b (70B, лучшая для деталей)</option>
+                        <option value="llama-3.1-70b-versatile">llama-3.1-70b (стабильная)</option>
+                        <option value="mixtral-8x7b-32768">mixtral-8x7b (универсальная)</option>
+                        <option value="llama-3.1-8b-instant">llama-3.1-8b (быстрая)</option>
+                        <option value="gemma2-9b-it">gemma2-9b (от Google)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="api_key">Groq API Key</label>
+                    <input type="password" id="api_key" name="api_key" placeholder="gsk_..." required>
+                    <small style="color: #666; font-size: 0.85em;">
+                        Получить бесплатно: https://console.groq.com/keys<br>
+                        <strong>Новые промпты:</strong> Groq теперь генерирует детальные IMAGE описания на английском!
+                    </small>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="voice_gender">Голос</label>
+                        <select id="voice_gender" name="voice_gender">
+                            <option value="female">Женский</option>
+                            <option value="male">Мужской</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="voice_lang">Язык</label>
+                        <select id="voice_lang" name="voice_lang">
+                            <option value="ru">Русский</option>
+                            <option value="en">English</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="visual_mode">Режим визуала</label>
+                    <select id="visual_mode" name="visual_mode" onchange="toggleImageModel()">
+                        <option value="ai_images">AI "Видео" с эффектами</option>
+                        <option value="gradient">Анимированные градиенты</option>
+                    </select>
+                    <small style="color: #666; font-size: 0.85em;">
+                        <strong>AI "Видео":</strong> AI картинки + zoom/pan эффекты = выглядит как видео!<br>
+                        <strong>Градиенты:</strong> Красивые анимированные фоны, мгновенная генерация
+                    </small>
+                </div>
+                
+                <div class="form-group" id="imageModelGroup" style="display: none;">
+                    <label for="image_model">Модель для картинок</label>
+                    <select id="image_model" name="image_model">
+                        <option value="sd15">SD 1.5 - Быстро (3-4 мин, ~4GB RAM) </option>
+                        <option value="kandinsky22">Kandinsky 2.2 - Реалистично (7-10 мин, ~6GB) 🇷🇺</option>
+                        <option value="sdxl_turbo">SDXL Turbo - Очень реалистично (5-7 мин, ~7GB RAM) </option>
+                        <option value="sdxl_lightning">SDXL Lightning - Как фото (6-8 мин, ~7GB RAM) </option>
+                    </select>
+                    <small style="color: #666; font-size: 0.85em;">
+                        <strong>SD 1.5:</strong> Быстро, но простовато<br>
+                        <strong>Kandinsky 2.2:</strong> Русская модель от Sber, хорошо понимает русский<br>
+                        <strong>SDXL Turbo/Lightning:</strong> Западные модели, фотореалистично
+                    </small>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="show_subtitles" name="show_subtitles" value="1" checked>
+                        Показывать субтитры на видео
+                    </label>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="add_background_music" name="add_background_music" value="1" checked>
+                        Добавить фоновую музыку (амбиент)
+                    </label>
+                    <small style="color: #666; font-size: 0.85em; display: block; margin-top: 5px;">
+                        Тихая атмосферная музыка на заднем плане. Автоматически подбирается под тему.
+                    </small>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="text_auto_viral_content" name="auto_viral_content" value="1">
+                        Автоматически добавить залипательный контент (AI найдет и скачает)
+                    </label>
+                    <small style="color: #666; font-size: 0.85em; display: block; margin-top: 5px;">
+                        Автоматически скачает <strong>реальное видео с YouTube</strong> и добавит <strong>маленьким overlay снизу</strong>, растянутым от левой до правой грани. Звук из залипательного видео будет удален.
+                    </small>
+                </div>
+                
+                <div class="form-group" id="textViralCategoryGroup" style="display: none;">
+                    <label for="text_viral_category">Категория залипательного контента:</label>
+                    <select id="text_viral_category" name="viral_category" style="display: block; width: 100%; padding: 10px; background: #0a0a0a; border: 1px solid #333; border-radius: 8px; color: #fff; margin-top: 5px;">
+                        <option value="">Случайная категория</option>
+                        <option value="carpet_cleaning">Чистка ковров</option>
+                        <option value="minecraft_parkour">Паркур Minecraft</option>
+                        <option value="satisfying_cleaning">Удовлетворяющая уборка</option>
+                        <option value="satisfying_crafts">Удовлетворяющие поделки</option>
+                        <option value="relaxing_asmr">Расслабляющий ASMR</option>
+                        <option value="gaming_parkour">Паркур в играх</option>
+                        <option value="satisfying_textures">Удовлетворяющие текстуры</option>
+                        <option value="pottery_making">Изготовление керамики</option>
+                        <option value="ice_cutting">Резка льда</option>
+                        <option value="wood_carving">Резьба по дереву</option>
+                        <option value="paint_mixing">Смешивание красок</option>
+                        <option value="sand_cutting">Резка песка</option>
+                        <option value="crystal_growing">Выращивание кристаллов</option>
+                        <option value="farming_simulator">Фарминг симулятор</option>
+                        <option value="csgo_bunnyhop">CS:GO Bunnyhop</option>
+                        <option value="csgo_surf">CS:GO Surf</option>
+                        <option value="subway_surfers">Subway Surfers</option>
+                        <option value="satisfying_slime">Удовлетворяющий слайм</option>
+                        <option value="kinetic_sand">Кинетический песок</option>
+                        <option value="soap_cutting">Нарезка мыла</option>
+                        <option value="resin_art">Эпоксидная смола</option>
+                        <option value="diamond_painting">Алмазная вышивка</option>
+                        <option value="fidget_toys">Фиджет-игрушки</option>
+                        <option value="pop_it">Pop It</option>
+                        <option value="satisfying_compilation">Удовлетворяющая подборка</option>
+                        <option value="oddly_satisfying">Странно удовлетворяющее</option>
+                        <option value="power_washing">Мойка под давлением</option>
+                        <option value="pressure_washing">Мойка высоким давлением</option>
+                        <option value="car_wash">Мойка машин</option>
+                        <option value="satisfying_restoration">Удовлетворяющая реставрация</option>
+                        <option value="paint_pouring">Заливка краской</option>
+                        <option value="nail_art">Нейл-арт</option>
+                        <option value="makeup_satisfying">Удовлетворяющий макияж</option>
+                        <option value="hair_cutting">Стрижка волос</option>
+                        <option value="clay_satisfying">Удовлетворяющая глина</option>
+                        <option value="magnetic_slime">Магнитный слайм</option>
+                        <option value="satisfying_food">Удовлетворяющая еда</option>
+                        <option value="cooking_satisfying">Удовлетворяющая готовка</option>
+                        <option value="satisfying_animation">Удовлетворяющая анимация</option>
+                        <option value="pixel_art">Пиксель-арт</option>
+                        <option value="minecraft_builds">Сборки Minecraft</option>
+                        <option value="roblox_parkour">Паркур Roblox</option>
+                        <option value="geometry_dash">Geometry Dash</option>
+                        <option value="satisfying_water">Удовлетворяющая вода</option>
+                        <option value="rain_sounds">Звуки дождя</option>
+                        <option value="fireplace_sounds">Звуки камина</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Сгенерировать сценарий</button>
+            </form>
+        </div>
+        
+        <!-- Edit Mode Form -->
+        <div class="card" id="editModeForm" style="display: none;">
+            <h2>Режим монтажа</h2>
+            <form id="editForm">
+                <div class="form-group">
+                    <label for="edit_video_file">Загрузите ваше видео (MP4/AVI/MOV)</label>
+                    <input type="file" id="edit_video_file" name="video_file" accept="video/*" required style="display: block; padding: 10px; background: #0a0a0a; border: 1px solid #333; border-radius: 8px; color: #fff;">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit_start_time">Начало обрезки (сек)</label>
+                        <input type="number" id="edit_start_time" name="start_time" value="0" min="0" step="0.1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit_end_time">Конец обрезки (сек, 0 = до конца)</label>
+                        <input type="number" id="edit_end_time" name="end_time" value="0" min="0" step="0.1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="edit_target_duration">Или длительность (сек, 0 = до конца)</label>
+                        <input type="number" id="edit_target_duration" name="target_duration" value="0" min="0" step="0.1">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit_language">Язык речи в видео</label>
+                    <select id="edit_language" name="language">
+                        <option value="ru">Русский</option>
+                        <option value="en">English</option>
+                        <option value="auto">Автоопределение</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Загрузить и извлечь субтитры</button>
+            </form>
+            
+            <!-- Subtitle Editor (shown after upload) -->
+            <div id="subtitleEditor" style="display: none; margin-top: 30px;">
+                <h3>Редактирование субтитров</h3>
+                <div id="subtitleList" style="max-height: 400px; overflow-y: auto; margin-bottom: 20px;">
+                    <!-- Subtitles will be loaded here -->
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="auto_viral_content" name="auto_viral_content" value="1" checked>
+                        Автоматически добавить залипательный контент (AI найдет и сгенерирует)
+                    </label>
+                    <small style="color: #666; font-size: 0.85em; display: block; margin-top: 5px;">
+                        Автоматически скачает <strong>реальное видео с YouTube</strong> и добавит <strong>маленьким overlay снизу</strong>, растянутым от левой до правой грани. Звук из залипательного видео будет удален.
+                    </small>
+                </div>
+                
+                <div class="form-group" id="viralCategoryGroup" style="display: block;">
+                    <label for="viral_category">Категория залипательного контента:</label>
+                    <select id="viral_category" name="viral_category" style="display: block; width: 100%; padding: 10px; background: #0a0a0a; border: 1px solid #333; border-radius: 8px; color: #fff; margin-top: 5px;">
+                        <option value="">Случайная категория</option>
+                        <option value="carpet_cleaning">Чистка ковров</option>
+                        <option value="minecraft_parkour">Паркур Minecraft</option>
+                        <option value="satisfying_cleaning">Удовлетворяющая уборка</option>
+                        <option value="satisfying_crafts">Удовлетворяющие поделки</option>
+                        <option value="relaxing_asmr">Расслабляющий ASMR</option>
+                        <option value="gaming_parkour">Паркур в играх</option>
+                        <option value="satisfying_textures">Удовлетворяющие текстуры</option>
+                        <option value="pottery_making">Изготовление керамики</option>
+                        <option value="ice_cutting">Резка льда</option>
+                        <option value="wood_carving">Резьба по дереву</option>
+                        <option value="paint_mixing">Смешивание красок</option>
+                        <option value="sand_cutting">Резка песка</option>
+                        <option value="crystal_growing">Выращивание кристаллов</option>
+                        <option value="farming_simulator">Фарминг симулятор</option>
+                        <option value="csgo_bunnyhop">CS:GO Bunnyhop</option>
+                        <option value="csgo_surf">CS:GO Surf</option>
+                        <option value="subway_surfers">Subway Surfers</option>
+                        <option value="satisfying_slime">Удовлетворяющий слайм</option>
+                        <option value="kinetic_sand">Кинетический песок</option>
+                        <option value="soap_cutting">Нарезка мыла</option>
+                        <option value="resin_art">Эпоксидная смола</option>
+                        <option value="diamond_painting">Алмазная вышивка</option>
+                        <option value="fidget_toys">Фиджет-игрушки</option>
+                        <option value="pop_it">Pop It</option>
+                        <option value="satisfying_compilation">Удовлетворяющая подборка</option>
+                        <option value="oddly_satisfying">Странно удовлетворяющее</option>
+                        <option value="power_washing">Мойка под давлением</option>
+                        <option value="pressure_washing">Мойка высоким давлением</option>
+                        <option value="car_wash">Мойка машин</option>
+                        <option value="satisfying_restoration">Удовлетворяющая реставрация</option>
+                        <option value="paint_pouring">Заливка краской</option>
+                        <option value="nail_art">Нейл-арт</option>
+                        <option value="makeup_satisfying">Удовлетворяющий макияж</option>
+                        <option value="hair_cutting">Стрижка волос</option>
+                        <option value="clay_satisfying">Удовлетворяющая глина</option>
+                        <option value="magnetic_slime">Магнитный слайм</option>
+                        <option value="satisfying_food">Удовлетворяющая еда</option>
+                        <option value="cooking_satisfying">Удовлетворяющая готовка</option>
+                        <option value="satisfying_animation">Удовлетворяющая анимация</option>
+                        <option value="pixel_art">Пиксель-арт</option>
+                        <option value="minecraft_builds">Сборки Minecraft</option>
+                        <option value="roblox_parkour">Паркур Roblox</option>
+                        <option value="geometry_dash">Geometry Dash</option>
+                        <option value="satisfying_water">Удовлетворяющая вода</option>
+                        <option value="rain_sounds">Звуки дождя</option>
+                        <option value="fireplace_sounds">Звуки камина</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" id="overlayManualGroup" style="display: none;">
+                    <label for="overlay_video_file">Или загрузите своё дополнительное видео (опционально)</label>
+                    <input type="file" id="overlay_video_file" name="overlay_video" accept="video/*" style="display: block; padding: 10px; background: #0a0a0a; border: 1px solid #333; border-radius: 8px; color: #fff;">
+                    <small style="color: #666; font-size: 0.85em;">
+                        Если не хотите использовать автоматическую генерацию, загрузите своё видео
+                    </small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="overlay_position">Позиция дополнительного видео</label>
+                    <select id="overlay_position" name="overlay_position">
+                        <option value="bottom">Снизу</option>
+                        <option value="top">Сверху</option>
+                        <option value="center">По центру</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" id="editApiKeyGroup" style="display: none;">
+                    <small style="color: #666; font-size: 0.85em; display: block; margin-top: 5px;">
+                        Видео будет скачано с YouTube по запросу (чистка ковров, паркур майнкрафт, ASMR и т.д.). API ключи не требуются.
+                    </small>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="edit_burn_subtitles" name="burn_subtitles" value="1" checked>
+                        Добавить субтитры на видео
+                    </label>
+                </div>
+                
+                <!-- Viral Content Preview -->
+                <div id="viralPreviewContainer" style="display: none; margin-top: 20px; padding: 20px; background: #0a0a0a; border-radius: 8px; border: 1px solid #333;">
+                    <h4 style="margin-bottom: 15px; color: #4CAF50;">🎬 Превью залипательного видео</h4>
+                    <video id="viralPreviewVideo" controls style="width: 100%; max-width: 400px; border-radius: 8px; background: #000;" preload="metadata"></video>
+                    <div style="margin-top: 15px; display: flex; gap: 10px;">
+                        <button type="button" onclick="regenerateViralContent()" class="btn btn-secondary" style="flex: 1;"> Перегенерировать</button>
+                        <button type="button" onclick="useViralContent()" class="btn btn-primary" style="flex: 1;"> Использовать это видео</button>
+                    </div>
+                    <small style="color: #666; font-size: 0.85em; display: block; margin-top: 10px;">
+                        Нажмите "Перегенерировать" чтобы создать другой вариант, или "Использовать" чтобы продолжить с этим видео
+                    </small>
+                </div>
+                
+                <button type="button" onclick="renderEditedVideo()" class="btn btn-primary" id="renderFinalBtn">Создать финальное видео</button>
+            </div>
+        </div>
+        
+        <!-- Music Mode Form -->
+        <div class="card" id="musicModeForm" style="display: none;">
+            <h2>Визуализация песни</h2>
+            <form id="musicForm">
+                <div class="form-group">
+                    <label for="music_file">Загрузите песню (MP3/WAV)</label>
+                    <input type="file" id="music_file" name="music_file" accept="audio/*" required style="display: block; padding: 10px; background: #0a0a0a; border: 1px solid #333; border-radius: 8px; color: #fff;">
+                </div>
+                
+                <div class="form-group">
+                    <label for="music_theme">Тема/настроение песни</label>
+                    <input type="text" id="music_theme" name="music_theme" placeholder="Например: романтика, энергия, грусть, вечеринка" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="start_time">Начало (секунды)</label>
+                        <input type="number" id="start_time" name="start_time" value="0" min="0" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="end_time">Конец (секунды)</label>
+                        <input type="number" id="end_time" name="end_time" value="30" min="1" max="60" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="num_scenes">Количество сцен</label>
+                    <select id="num_scenes" name="num_scenes">
+                        <option value="8">8 сцен (быстрая смена)</option>
+                        <option value="12" selected>12 сцен (оптимально)</option>
+                        <option value="16">16 сцен (плавная смена)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="transition_style">Стиль переходов</label>
+                    <select id="transition_style" name="transition_style">
+                        <option value="fade">Затухание (Fade)</option>
+                        <option value="blur">Размытие (Blur)</option>
+                        <option value="zoom">Зум (Zoom)</option>
+                        <option value="slide">Слайд (Slide)</option>
+                        <option value="mix" selected">Микс эффектов</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="extract_lyrics" name="extract_lyrics" value="1" checked>
+                        Извлечь текст песни и показать субтитры
+                    </label>
+                    <small style="color: #666; font-size: 0.85em; display: block; margin-top: 5px;">
+                        Использует Whisper AI для распознавания речи/пения. Текст будет показан красивыми субтитрами снизу.
+                    </small>
+                </div>
+                
+                <div class="form-group" id="darkenGroup">
+                    <label for="darken_amount">Затемнение картинок для читаемости субтитров</label>
+                    <input type="range" id="darken_amount" name="darken_amount" min="0" max="1" step="0.1" value="0.5">
+                    <small style="color: #666; font-size: 0.85em; display: block; margin-top: 5px;">
+                        <span id="darkenValue">50%</span> затемнения. Чем темнее, тем лучше видны субтитры.
+                    </small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="music_image_model">Модель для картинок</label>
+                    <select id="music_image_model" name="image_model">
+                        <option value="sd15">SD 1.5 - Быстро (3-4 мин) </option>
+                        <option value="kandinsky22" selected>Kandinsky 2.2 - Реалистично 🇷🇺</option>
+                        <option value="sdxl_turbo">SDXL Turbo - Очень реалистично </option>
+                        <option value="sdxl_lightning">SDXL Lightning - Как фото </option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="music_api_key">API ключ Groq (для анализа текста песни)</label>
+                    <input 
+                        type="password" 
+                        id="music_api_key" 
+                        name="api_key" 
+                        placeholder="Введите API ключ Groq (если нужен анализ текста)"
+                        autocomplete="off">
+                    <small style="color: #666; font-size: 0.85em; display: block; margin-top: 5px;">
+                        Нужен для генерации промптов по тексту песни. Без ключа будут базовые промпты.
+                        <a href="https://console.groq.com/keys" target="_blank" style="color: #667eea;">Получить бесплатно</a>
+                    </small>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Создать музыкальное видео</button>
+            </form>
+        </div>
+        
+        <!-- Step 2: Script Editor -->
+        <div class="card script-editor" id="scriptEditor">
+            <h2>Редактирование сценария</h2>
+            <p style="color: #888; margin-bottom: 20px;">Отредактируйте текст, который будет озвучен</p>
+            <div class="script-lines" id="scriptLines"></div>
+            <button type="button" class="btn btn-secondary" onclick="addScriptLine()" style="margin-bottom: 15px;">+ Добавить строку</button>
+            <button type="button" class="btn btn-primary" onclick="generateVideo()">Создать видео</button>
+        </div>
+        
+        <!-- Progress -->
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-message" id="progressMessage">Начинаем...</div>
+        </div>
+        
+        <!-- Image Preview -->
+        <div class="preview-container" id="previewContainer" style="display: none;">
+            <div class="preview-title">✅ Картинки сгенерированы! Проверьте их перед рендером:</div>
+            <div class="preview-grid" id="previewGrid"></div>
+            
+            <!-- Viral Content Preview (for text mode) -->
+            <div id="viralPreviewContainer" style="display: none; margin-top: 20px; padding: 20px; background: #0a0a0a; border-radius: 8px; border: 1px solid #333;">
+                <h4 style="margin-bottom: 15px; color: #4CAF50;">🎬 Превью залипательного видео</h4>
+                <video id="viralPreviewVideo" controls style="width: 100%; max-width: 400px; border-radius: 8px; background: #000;" preload="metadata"></video>
+                <div style="margin-top: 15px; display: flex; gap: 10px;">
+                    <button type="button" onclick="regenerateViralContent()" class="btn btn-secondary" style="flex: 1;">🔄 Перегенерировать</button>
+                    <button type="button" onclick="useViralContent()" class="btn btn-primary" style="flex: 1;">✅ Использовать это видео</button>
+                </div>
+                <small style="color: #666; font-size: 0.85em; display: block; margin-top: 10px;">
+                    Видео будет добавлено маленьким overlay снизу экрана
+                </small>
+            </div>
+            
+            <div style="margin-top: 20px; text-align: center;">
+                <button id="renderFinalBtn" onclick="renderFinalVideo()" class="btn btn-primary" style="font-size: 18px; padding: 15px 30px;">
+                    🎬 Рендерить видео
+                </button>
+                <p style="color: #888; font-size: 14px; margin-top: 10px;">
+                    Если картинка не нравится - нажмите кнопку "Перегенерировать" под ней
+                </p>
+            </div>
+        </div>
+        
+        <!-- Result -->
+        <div class="result-container" id="resultContainer">
+            <div class="result-title">Видео готово!</div>
+            <div class="download-links" id="downloadLinks"></div>
+        </div>
+    </div>
+    
+    <script>
+        let currentScript = [];
+        let formData = null;
+        let currentSessionId = null;
+        let currentPrompts = [];  // NEW: store prompts
+        
+        // Image preview and regeneration functions
+        function showImagePreview(sessionId, images, prompts) {
+            currentSessionId = sessionId;
+            currentPrompts = prompts || [];  // Store prompts globally
+            const previewContainer = document.getElementById('previewContainer');
+            const previewGrid = document.getElementById('previewGrid');
+            const progressContainer = document.getElementById('progressContainer');
+            
+            previewGrid.innerHTML = '';
+            
+            images.forEach((img, index) => {
+                const item = document.createElement('div');
+                item.className = 'preview-item';
+                const originalPrompt = prompts && prompts[index] ? prompts[index] : '';
+                item.innerHTML = `
+                    <img src="/download/${img}" alt="Scene ${index + 1}" />
+                    <p style="color: #888; font-size: 14px; margin: 8px 0 4px 0;">Сцена ${index + 1}</p>
+                    <textarea 
+                        id="prompt-${index}" 
+                        placeholder="Введите новый промпт для изменения..."
+                        style="width: 100%; min-height: 80px; padding: 8px; margin-bottom: 8px; 
+                               border: 1px solid #444; border-radius: 8px; background: #1a1a1a; 
+                               color: #aaa; font-size: 12px; resize: vertical; font-family: inherit; line-height: 1.4;"
+                    >${originalPrompt}</textarea>
+                    <button onclick="regenerateImage(${index})" id="regen-btn-${index}" 
+                            style="width: 100%; padding: 10px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                                   color: white; border: none; border-radius: 8px; cursor: pointer; 
+                                   font-weight: 500; transition: all 0.3s;">
+                        🔄 Перегенерировать
+                    </button>
+                `;
+                previewGrid.appendChild(item);
+            });
+            
+            progressContainer.style.display = 'none';
+            previewContainer.style.display = 'block';
+        }
+        
+        async function regenerateImage(sceneIndex) {
+            const btn = document.getElementById(`regen-btn-${sceneIndex}`);
+            const promptField = document.getElementById(`prompt-${sceneIndex}`);
+            const customPrompt = promptField ? promptField.value.trim() : '';
+            
+            btn.disabled = true;
+            btn.textContent = '⏳ Генерируем...';
+            
+            try {
+                const formData = new FormData();
+                formData.append('session_id', currentSessionId);
+                formData.append('scene_index', sceneIndex);
+                if (customPrompt) {
+                    formData.append('custom_prompt', customPrompt);
+                    console.log(`Using custom prompt for scene ${sceneIndex}:`, customPrompt);
+                }
+                
+                const response = await fetch('/regenerate_image', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    console.log('Regeneration successful:', data);
+                    console.log('New image path:', data.image);
+                    
+                    // Update image in preview - find parent preview-item and then img
+                    const previewItems = document.querySelectorAll('.preview-item');
+                    if (previewItems[sceneIndex]) {
+                        const img = previewItems[sceneIndex].querySelector('img');
+                        if (img) {
+                            const newImagePath = `/download/${data.image}?t=${Date.now()}`;
+                            console.log('Updating image src to:', newImagePath);
+                            img.src = newImagePath;
+                            img.onload = () => console.log('Image loaded successfully');
+                            img.onerror = (e) => console.error('Image failed to load:', e);
+                        } else {
+                            console.error('Image element not found in preview item', sceneIndex);
+                        }
+                    } else {
+                        console.error('Preview item not found at index', sceneIndex);
+                    }
+                    
+                    btn.textContent = 'Готово!';
+                    
+                    // Update stored prompt and show it in the field
+                    if (promptField) {
+                        if (customPrompt) {
+                            // User provided custom prompt - update stored prompt
+                            currentPrompts[sceneIndex] = customPrompt;
+                            promptField.value = customPrompt;
+                            promptField.style.color = '#4ade80';  // Green to show it's updated
+                        } else {
+                            // Just regenerated with same prompt - keep showing it
+                            promptField.value = currentPrompts[sceneIndex] || '';
+                        }
+                    }
+                    
+                    setTimeout(() => {
+                        btn.disabled = false;
+                        btn.textContent = '🔄 Перегенерировать';
+                        if (promptField) {
+                            promptField.style.color = '#aaa';  // Reset color
+                        }
+                    }, 2000);
+                } else {
+                    console.error('Regeneration failed:', data.error);
+                    alert('Ошибка: ' + data.error);
+                    btn.disabled = false;
+                    btn.textContent = 'Ошибка';
+                }
+            } catch (error) {
+                alert('Ошибка: ' + error.message);
+                btn.disabled = false;
+                btn.textContent = 'Ошибка';
+            }
+        }
+        
+        async function renderFinalVideo() {
+            const previewContainer = document.getElementById('previewContainer');
+            const progressContainer = document.getElementById('progressContainer');
+            
+            previewContainer.style.display = 'none';
+            progressContainer.style.display = 'block';
+            updateProgress(70, 'Рендерим финальное видео...');
+            
+            try {
+                const formData = new FormData();
+                formData.append('session_id', currentSessionId);
+                
+                // Add viral video confirmation if available
+                console.log('[DEBUG] renderFinalVideo - currentViralVideoFilename:', currentViralVideoFilename);
+                if (currentViralVideoFilename) {
+                    formData.append('use_viral_video', '1');
+                    formData.append('viral_video_filename', currentViralVideoFilename);
+                    console.log('[DEBUG] Added viral video to formData:', currentViralVideoFilename);
+                } else {
+                    console.log('[DEBUG] No viral video filename available');
+                }
+                
+                const response = await fetch('/render_final', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                
+                while (true) {
+                    const {done, value} = await reader.read();
+                    if (done) break;
+                    
+                    const text = decoder.decode(value);
+                    const lines = text.split('\n');
+                    
+                    for (const line of lines) {
+                        if (line.startsWith('PROGRESS')) {
+                            const parts = line.split(' ');
+                            const percent = parseInt(parts[1]);
+                            const message = parts.slice(2).join(' ');
+                            updateProgress(percent, message);
+                        } else if (line.startsWith('PREVIEW')) {
+                            // Show preview of generated images with prompts
+                            const previewData = JSON.parse(line.substring(8));
+                            showImagePreview(previewData.session_id, previewData.images, previewData.prompts);
+                        } else if (line.startsWith('VIRAL_PREVIEW')) {
+                            const viralFilename = line.substring(13).trim();
+                            currentViralVideoFilename = viralFilename;
+                            showViralPreview(viralFilename);
+                            // Don't hide progress - keep it visible for user to see preview
+                        } else if (line.startsWith('RESULT')) {
+                            const files = line.substring(7).split('|');
+                            showResult(files[0], files[1], files[2]);
+                        } else if (line.startsWith('ERROR')) {
+                            const errorMsg = line.substring(6);
+                            alert('Ошибка: ' + errorMsg);
+                            hideProgress();
+                        }
+                    }
+                }
+            } catch (error) {
+                alert('Ошибка: ' + error.message);
+                hideProgress();
+            }
+        }
+        
+        // Wait for DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load saved keys
+            const savedGroqKey = localStorage.getItem('groq_api_key');
+            
+            // Load for text mode
+            const apiKeyField = document.getElementById('api_key');
+            if (savedGroqKey && apiKeyField) {
+                apiKeyField.value = savedGroqKey;
+            }
+            
+            // Load for music mode
+            const musicApiKeyField = document.getElementById('music_api_key');
+            if (savedGroqKey && musicApiKeyField) {
+                musicApiKeyField.value = savedGroqKey;
+            }
+            
+            // Auto-save Groq key (text mode)
+            if (apiKeyField) {
+                apiKeyField.addEventListener('input', (e) => {
+                    localStorage.setItem('groq_api_key', e.target.value);
+                });
+            }
+            
+            // Auto-save Groq key (music mode)
+            if (musicApiKeyField) {
+                musicApiKeyField.addEventListener('input', (e) => {
+                    localStorage.setItem('groq_api_key', e.target.value);
+                });
+            }
+        });
+        
+        // Mode switching
+        function switchMode(mode) {
+            // Hide all forms
+            document.getElementById('textModeForm').style.display = 'none';
+            document.getElementById('musicModeForm').style.display = 'none';
+            document.getElementById('editModeForm').style.display = 'none';
+            
+            // Reset all buttons
+            document.getElementById('btnText').style.background = '#2a2a2a';
+            document.getElementById('btnMusic').style.background = '#2a2a2a';
+            document.getElementById('btnEdit').style.background = '#2a2a2a';
+            
+            // Show selected form and highlight button
+            if (mode === 'text') {
+                document.getElementById('textModeForm').style.display = 'block';
+                document.getElementById('btnText').style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            } else if (mode === 'music') {
+                document.getElementById('musicModeForm').style.display = 'block';
+                document.getElementById('btnMusic').style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            } else if (mode === 'edit') {
+                document.getElementById('editModeForm').style.display = 'block';
+                document.getElementById('btnEdit').style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            }
+        }
+        
+        // Ollama removed - using only Groq now with improved prompts
+        
+        // Show/hide image model selector
+        function toggleImageModel() {
+            const visualMode = document.getElementById('visual_mode').value;
+            const imageModelGroup = document.getElementById('imageModelGroup');
+            
+            if (visualMode === 'ai_images') {
+                imageModelGroup.style.display = 'block';
+            } else {
+                imageModelGroup.style.display = 'none';
+            }
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            toggleImageModel();
+            
+            // Update darken slider value display
+            const darkenSlider = document.getElementById('darken_amount');
+            const darkenValue = document.getElementById('darkenValue');
+            if (darkenSlider && darkenValue) {
+                darkenSlider.addEventListener('input', function() {
+                    darkenValue.textContent = Math.round(this.value * 100) + '%';
+                });
+            }
+        });
+        
+        // Music form submission
+        document.getElementById('musicForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            showProgress('Обрабатываем музыку и генерируем визуализацию...');
+            
+            try {
+                const response = await fetch('/generate_music_video', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    
+                    const text = decoder.decode(value);
+                    const lines = text.split('\n');
+                    
+                    for (const line of lines) {
+                        if (line.startsWith('PROGRESS')) {
+                            const parts = line.split(' ');
+                            const percent = parseInt(parts[1]);
+                            const message = parts.slice(2).join(' ');
+                            updateProgress(percent, message);
+                        } else if (line.startsWith('PREVIEW')) {
+                            // Show preview of generated images with prompts
+                            const previewData = JSON.parse(line.substring(8));
+                            showImagePreview(previewData.session_id, previewData.images, previewData.prompts);
+                        } else if (line.startsWith('VIRAL_PREVIEW')) {
+                            const viralFilename = line.substring(13).trim();
+                            currentViralVideoFilename = viralFilename;
+                            showViralPreview(viralFilename);
+                            // Don't hide progress - keep it visible for user to see preview
+                        } else if (line.startsWith('RESULT')) {
+                            const files = line.substring(7).split('|');
+                            showResult(files[0], files[1], files[2]);
+                        } else if (line.startsWith('ERROR')) {
+                            const errorMsg = line.substring(6);
+                            alert('Ошибка: ' + errorMsg);
+                            hideProgress();
+                        }
+                    }
+                }
+            } catch (error) {
+                alert('Ошибка: ' + error.message);
+                hideProgress();
+            }
+        });
+        
+        // Step 1: Generate Script
+        document.getElementById('videoForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            formData = new FormData(e.target);
+            const topic = formData.get('topic');
+            const apiKey = formData.get('api_key');
+            const model = document.getElementById('llm_model').value;
+            
+            showProgress('Генерируем детальный сценарий с улучшенными промптами...');
+            
+            try {
+                const response = await fetch('/generate_script', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        topic: topic,
+                        api_key: apiKey,
+                        model: model,
+                        base_url: 'https://api.groq.com/openai/v1'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    alert('Ошибка: ' + data.error);
+                    hideProgress();
+                    return;
+                }
+                
+                currentScript = data.script;
+                showScriptEditor(currentScript);
+                hideProgress();
+            } catch (error) {
+                alert('Ошибка: ' + error.message);
+                hideProgress();
+            }
+        });
+        
+        function showScriptEditor(script) {
+            const textForm = document.getElementById('textModeForm');
+            const musicForm = document.getElementById('musicModeForm');
+            const scriptEditor = document.getElementById('scriptEditor');
+            
+            if (textForm) textForm.style.display = 'none';
+            if (musicForm) musicForm.style.display = 'none';
+            if (scriptEditor) scriptEditor.style.display = 'block';
+            
+            const container = document.getElementById('scriptLines');
+            if (container) {
+                container.innerHTML = '';
+                
+                script.forEach((line, index) => {
+                    addScriptLineWithText(line, index);
+                });
+            }
+        }
+        
+        function addScriptLineWithText(text, index) {
+            const container = document.getElementById('scriptLines');
+            const div = document.createElement('div');
+            div.className = 'script-line';
+            div.innerHTML = `
+                <input type="text" value="${text}" data-index="${index}">
+                <button onclick="removeScriptLine(${index})">×</button>
+            `;
+            container.appendChild(div);
+        }
+        
+        function addScriptLine() {
+            const index = document.querySelectorAll('.script-line').length;
+            addScriptLineWithText('', index);
+        }
+        
+        function removeScriptLine(index) {
+            const lines = document.querySelectorAll('.script-line');
+            if (lines.length > 1) {
+                lines[index].remove();
+            }
+        }
+        
+        // Step 2: Generate Video
+        async function generateVideo() {
+            // Collect edited script
+            const inputs = document.querySelectorAll('.script-line input');
+            currentScript = Array.from(inputs).map(input => input.value.trim()).filter(line => line);
+            
+            if (currentScript.length === 0) {
+                alert('Добавьте хотя бы одну строку текста');
+                return;
+            }
+            
+            const scriptEditor = document.getElementById('scriptEditor');
+            if (scriptEditor) scriptEditor.style.display = 'none';
+            showProgress('Начинаем генерацию...');
+            
+            formData.set('script', JSON.stringify(currentScript));
+            formData.set('topic', formData.get('topic')); // Pass topic for context
+            formData.set('fps', '30');
+            
+            // Add viral content settings if enabled
+            const textAutoViral = document.getElementById('text_auto_viral_content');
+            console.log('[DEBUG] text_auto_viral_content element:', textAutoViral);
+            console.log('[DEBUG] text_auto_viral_content checked:', textAutoViral ? textAutoViral.checked : 'element not found');
+            if (textAutoViral && textAutoViral.checked) {
+                formData.set('auto_viral_content', '1');
+                console.log('[DEBUG] Added auto_viral_content=1 to formData');
+                const viralCategory = document.getElementById('text_viral_category');
+                if (viralCategory && viralCategory.value) {
+                    formData.set('viral_category', viralCategory.value);
+                    console.log('[DEBUG] Added viral_category:', viralCategory.value);
+                }
+            } else {
+                formData.set('auto_viral_content', '0');
+                console.log('[DEBUG] Added auto_viral_content=0 to formData (not checked)');
+            }
+            
+            try {
+                const response = await fetch('/generate_video', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    
+                    const text = decoder.decode(value);
+                    const lines = text.split('\n');
+                    
+                    for (const line of lines) {
+                        if (line.startsWith('PROGRESS')) {
+                            const parts = line.split(' ');
+                            const percent = parseInt(parts[1]);
+                            const message = parts.slice(2).join(' ');
+                            updateProgress(percent, message);
+                        } else if (line.startsWith('PREVIEW')) {
+                            // Show preview of generated images with prompts
+                            const previewData = JSON.parse(line.substring(8));
+                            showImagePreview(previewData.session_id, previewData.images, previewData.prompts);
+                        } else if (line.startsWith('VIRAL_PREVIEW')) {
+                            const viralFilename = line.substring(13).trim();
+                            currentViralVideoFilename = viralFilename;
+                            showViralPreview(viralFilename);
+                            // Don't hide progress - keep it visible for user to see preview
+                        } else if (line.startsWith('RESULT')) {
+                            const files = line.substring(7).split('|');
+                            showResult(files[0], files[1], files[2]);
+                        } else if (line.startsWith('ERROR')) {
+                            const errorMsg = line.substring(6);
+                            alert('Ошибка: ' + errorMsg);
+                            hideProgress();
+                        }
+                    }
+                }
+            } catch (error) {
+                alert('Ошибка: ' + error.message);
+                hideProgress();
+            }
+        }
+        
+        function showProgress(message) {
+            const container = document.getElementById('progressContainer');
+            const fill = document.getElementById('progressFill');
+            const msg = document.getElementById('progressMessage');
+            
+            if (container) container.style.display = 'block';
+            if (fill) fill.style.width = '0%';
+            if (msg) msg.textContent = message;
+        }
+        
+        function updateProgress(percent, message) {
+            const fill = document.getElementById('progressFill');
+            const msg = document.getElementById('progressMessage');
+            
+            if (fill) fill.style.width = percent + '%';
+            if (msg) msg.textContent = message;
+        }
+        
+        function hideProgress() {
+            const container = document.getElementById('progressContainer');
+            if (container) container.style.display = 'none';
+        }
+        
+        function showResult(nosubs, burned, srt) {
+            hideProgress();
+            const container = document.getElementById('downloadLinks');
+            const resultContainer = document.getElementById('resultContainer');
+            
+            if (container) {
+                container.innerHTML = '';
+                
+                if (nosubs) {
+                    container.innerHTML += `<a href="/download/${nosubs}" class="download-btn">Скачать MP4 (без субтитров)</a>`;
+                }
+                if (burned) {
+                    container.innerHTML += `<a href="/download/${burned}" class="download-btn">MP4 с субтитрами</a>`;
+                }
+                if (srt) {
+                    container.innerHTML += `<a href="/download/${srt}" class="download-btn">Скачать SRT</a>`;
+                }
+            }
+            
+            if (resultContainer) resultContainer.style.display = 'block';
+        }
+        // Edit mode functions
+        let editSessionId = null;
+        let editSubtitles = [];
+        let currentViralVideoFilename = null;
+        
+        // Handle edit form submission
+        document.getElementById('editForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            showProgress('Загружаем видео и извлекаем субтитры...');
+            
+            try {
+                const response = await fetch('/upload_video_for_editing', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    
+                    const text = decoder.decode(value);
+                    const lines = text.split('\n');
+                    
+                    for (const line of lines) {
+                        if (line.startsWith('PROGRESS')) {
+                            const parts = line.split(' ');
+                            const percent = parseInt(parts[1]);
+                            const message = parts.slice(2).join(' ');
+                            updateProgress(percent, message);
+                        } else if (line.startsWith('SESSION')) {
+                            const sessionData = JSON.parse(line.substring(8));
+                            editSessionId = sessionData.session_id;
+                            editSubtitles = sessionData.subtitles;
+                            showSubtitleEditor(editSubtitles);
+                            hideProgress();
+                        } else if (line.startsWith('VIRAL_PREVIEW')) {
+                            const viralFilename = line.substring(13).trim();
+                            currentViralVideoFilename = viralFilename;
+                            showViralPreview(viralFilename);
+                            // Don't hide progress - keep it visible for user to see preview
+                            // hideProgress();
+                        } else if (line.startsWith('ERROR')) {
+                            const errorMsg = line.substring(6);
+                            alert('Ошибка: ' + errorMsg);
+                            hideProgress();
+                        }
+                    }
+                }
+            } catch (error) {
+                alert('Ошибка: ' + error.message);
+                hideProgress();
+            }
+        });
+        
+        function showSubtitleEditor(subtitles) {
+            const editor = document.getElementById('subtitleEditor');
+            const list = document.getElementById('subtitleList');
+            
+            editor.style.display = 'block';
+            list.innerHTML = '';
+            
+            subtitles.forEach((sub, index) => {
+                const div = document.createElement('div');
+                div.style.cssText = 'margin-bottom: 15px; padding: 15px; background: #0a0a0a; border-radius: 8px; border: 1px solid #333;';
+                
+                div.innerHTML = `
+                    <div style="margin-bottom: 8px; color: #888; font-size: 0.9em;">
+                        ${formatTime(sub.start)} → ${formatTime(sub.end)}
+                    </div>
+                    <textarea 
+                        class="subtitle-text" 
+                        data-index="${index}"
+                        style="width: 100%; padding: 10px; background: #1a1a1a; border: 1px solid #444; border-radius: 6px; color: #fff; font-size: 14px; min-height: 60px; resize: vertical;"
+                    >${sub.text}</textarea>
+                `;
+                
+                list.appendChild(div);
+            });
+            
+            // Update visibility of fields based on auto_viral_content checkbox
+            const autoViral = document.getElementById('auto_viral_content');
+            if (autoViral) {
+                updateViralContentFields();
+            }
+        }
+        
+        function updateViralContentFields() {
+            const autoViral = document.getElementById('auto_viral_content');
+            const manualGroup = document.getElementById('overlayManualGroup');
+            const apiKeyGroup = document.getElementById('editApiKeyGroup');
+            
+            if (autoViral && autoViral.checked) {
+                if (manualGroup) manualGroup.style.display = 'none';
+                if (apiKeyGroup) apiKeyGroup.style.display = 'block';
+            } else {
+                if (manualGroup) manualGroup.style.display = 'block';
+                if (apiKeyGroup) apiKeyGroup.style.display = 'none';
+            }
+        }
+        
+        function updateTextViralContentFields() {
+            const autoViral = document.getElementById('text_auto_viral_content');
+            const categoryGroup = document.getElementById('textViralCategoryGroup');
+            
+            if (autoViral && categoryGroup) {
+                if (autoViral.checked) {
+                    categoryGroup.style.display = 'block';
+                } else {
+                    categoryGroup.style.display = 'none';
+                }
+            }
+        }
+        
+        // Add event listener for text mode viral content checkbox
+        document.addEventListener('DOMContentLoaded', function() {
+            const textAutoViral = document.getElementById('text_auto_viral_content');
+            if (textAutoViral) {
+                textAutoViral.addEventListener('change', updateTextViralContentFields);
+                // Initialize on page load
+                updateTextViralContentFields();
+            }
+        });
+        
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        // Toggle manual overlay input
+        const autoViralCheckbox = document.getElementById('auto_viral_content');
+        if (autoViralCheckbox) {
+            autoViralCheckbox.addEventListener('change', updateViralContentFields);
+        }
+        
+        function showViralPreview(filename) {
+            const container = document.getElementById('viralPreviewContainer');
+            const video = document.getElementById('viralPreviewVideo');
+            const renderBtn = document.getElementById('renderFinalBtn');
+            
+            if (container && video) {
+                container.style.display = 'block';
+                video.src = `/download/${filename}`;
+                // Hide render button until user confirms (only in text mode with preview container)
+                if (renderBtn && document.getElementById('previewContainer') && document.getElementById('previewContainer').style.display !== 'none') {
+                    renderBtn.style.display = 'none'; // Hide until user confirms
+                }
+            }
+        }
+        
+        async function regenerateViralContent() {
+            // Check if we're in edit mode or text mode
+            const sessionId = editSessionId || currentSessionId;
+            if (!sessionId) {
+                alert('Сначала создайте видео');
+                return;
+            }
+            
+            showProgress('Генерируем новый залипательный контент...');
+            
+            const formData = new FormData();
+            formData.append('session_id', sessionId);
+            
+            // Add viral category if in text mode
+            if (currentSessionId && !editSessionId) {
+                const viralCategory = document.getElementById('text_viral_category');
+                if (viralCategory && viralCategory.value) {
+                    formData.append('viral_category', viralCategory.value);
+                }
+            } else if (editSessionId) {
+                // Edit mode - get category from edit form
+                const viralCategory = document.getElementById('viral_category');
+                if (viralCategory && viralCategory.value) {
+                    formData.append('viral_category', viralCategory.value);
+                }
+            }
+            
+            // YouTube doesn't require API keys
+            try {
+                const response = await fetch('/regenerate_viral_content', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    
+                    const text = decoder.decode(value);
+                    const lines = text.split('\n');
+                    
+                    for (const line of lines) {
+                        if (line.startsWith('PROGRESS')) {
+                            const parts = line.split(' ');
+                            const percent = parseInt(parts[1]);
+                            const message = parts.slice(2).join(' ');
+                            updateProgress(percent, message);
+                        } else if (line.startsWith('VIRAL_PREVIEW')) {
+                            const viralFilename = line.substring(13).trim();
+                            currentViralVideoFilename = viralFilename;
+                            showViralPreview(viralFilename);
+                            // Don't hide progress - keep it visible for user to see preview
+                            // hideProgress();
+                        } else if (line.startsWith('ERROR')) {
+                            const errorMsg = line.substring(6);
+                            alert('Ошибка: ' + errorMsg);
+                            hideProgress();
+                        }
+                    }
+                }
+            } catch (error) {
+                alert('Ошибка: ' + error.message);
+                hideProgress();
+            }
+        }
+        
+        function useViralContent() {
+            const container = document.getElementById('viralPreviewContainer');
+            const renderBtn = document.getElementById('renderFinalBtn');
+            
+            if (container) {
+                container.style.display = 'none';
+            }
+            if (renderBtn) {
+                renderBtn.style.display = 'block';
+            }
+            // Automatically trigger rendering when user confirms viral video
+            if (currentViralVideoFilename) {
+                // Check if we're in edit mode or text mode
+                if (editSessionId) {
+                    renderEditedVideo();
+                } else if (currentSessionId) {
+                    // Text mode - render final video
+                    renderFinalVideo();
+                }
+            }
+        }
+        
+        async function renderEditedVideo() {
+            if (!editSessionId) {
+                alert('Сначала загрузите видео и извлеките субтитры');
+                return;
+            }
+            
+            // Collect edited subtitles
+            const textareas = document.querySelectorAll('.subtitle-text');
+            const updatedSubtitles = [];
+            
+            textareas.forEach((textarea, index) => {
+                const originalSub = editSubtitles[index];
+                if (originalSub) {
+                    updatedSubtitles.push({
+                        index: originalSub.index,
+                        start: originalSub.start,
+                        end: originalSub.end,
+                        text: textarea.value.trim()
+                    });
+                }
+            });
+            
+            // Save updated subtitles
+            try {
+                await fetch('/update_subtitles', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams({
+                        session_id: editSessionId,
+                        subtitles: JSON.stringify(updatedSubtitles)
+                    })
+                });
+            } catch (error) {
+                alert('Ошибка при сохранении субтитров: ' + error.message);
+                return;
+            }
+            
+            // Prepare form data for rendering
+            const formData = new FormData();
+            formData.append('session_id', editSessionId);
+            formData.append('overlay_position', document.getElementById('overlay_position').value);
+            formData.append('burn_subtitles', document.getElementById('edit_burn_subtitles').checked ? '1' : '0');
+            formData.append('auto_viral_content', document.getElementById('auto_viral_content').checked ? '1' : '0');
+            formData.append('viral_category', document.getElementById('viral_category').value);
+            
+            // Use pre-generated viral video if available
+            if (currentViralVideoFilename) {
+                formData.append('use_viral_video', '1');
+                formData.append('viral_video_filename', currentViralVideoFilename);
+            }
+            
+            // YouTube doesn't require API keys
+            const overlayFile = document.getElementById('overlay_video_file').files[0];
+            if (overlayFile) {
+                formData.append('overlay_video', overlayFile);
+            }
+            
+            showProgress('Рендерим финальное видео...');
+            
+            try {
+                const response = await fetch('/render_edited_video', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    
+                    const text = decoder.decode(value);
+                    const lines = text.split('\n');
+                    
+                    for (const line of lines) {
+                        if (line.startsWith('PROGRESS')) {
+                            const parts = line.split(' ');
+                            const percent = parseInt(parts[1]);
+                            const message = parts.slice(2).join(' ');
+                            updateProgress(percent, message);
+                        } else if (line.startsWith('RESULT')) {
+                            const files = line.substring(7).split('|');
+                            showResult(files[0], files[1], files[2]);
+                        } else if (line.startsWith('ERROR')) {
+                            const errorMsg = line.substring(6);
+                            alert('Ошибка: ' + errorMsg);
+                            hideProgress();
+                        }
+                    }
+                }
+            } catch (error) {
+                alert('Ошибка: ' + error.message);
+                hideProgress();
+            }
+        }
+    </script>
+</body>
+</html>

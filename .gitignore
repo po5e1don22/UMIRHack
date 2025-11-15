@@ -1,0 +1,5 @@
+app/__pycache__
+app/llm/__pycache__
+app/tts/__pycache__
+app/utils/__pycache__
+app/video/__pycache__
